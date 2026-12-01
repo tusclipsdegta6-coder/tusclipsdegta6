@@ -1,0 +1,254 @@
+{
+  "defaults": {
+    "language": "es",
+    "clipSeconds": 45,
+    "minClipSeconds": 20,
+    "maxClipSeconds": 60,
+    "clipsPerVod": 3,
+    "layout": "blur",
+    "captions": true,
+    "captionStyle": "card",
+    "cardHighlights": [
+      "GTA 6",
+      "GTA VI",
+      "GTA6"
+    ],
+    "dub": {
+      "enabled": false,
+      "language": "es",
+      "originalVolume": 0.18,
+      "subtitles": true,
+      "voice": false
+    },
+    "clips": {
+      "sinceHours": 24,
+      "maxPerRun": 6,
+      "minViews": 10,
+      "minViewsPerHour": 40,
+      "pool": 18,
+      "minViral": 4.5
+    },
+    "maxHeight": 720,
+    "downloadMode": "auto",
+    "hashtags": [
+      "#gta6",
+      "#gta6clips",
+      "#gaming",
+      "#clips"
+    ],
+    "hypeWords": [
+      "no way",
+      "no puede ser",
+      "no me lo puedo creer",
+      "wtf",
+      "oh my god",
+      "insane",
+      "clutch",
+      "gg",
+      "bro",
+      "hostia",
+      "joder",
+      "madre mia",
+      "brutal",
+      "increible",
+      "que locura",
+      "locura",
+      "vamos",
+      "toma",
+      "jajaja",
+      "jajajaja",
+      "lol",
+      "epic",
+      "mira mira",
+      "no no no",
+      "por dios",
+      "dios mio",
+      "cagada",
+      "broma",
+      "chiste",
+      "grita",
+      "gritando"
+    ],
+    "languages": [
+      "es"
+    ],
+    "publish": {
+      "windows": [
+        "18:00-19:00",
+        "21:30-22:30"
+      ],
+      "perDay": 2,
+      "minGapMinutes": 60
+    }
+  },
+  "streamers": [
+    {
+      "name": "Rubius",
+      "platform": "twitch",
+      "channel": "rubius",
+      "language": "es",
+      "clipsPerVod": 4,
+      "hashtags": [
+        "#gta6",
+        "#rubius",
+        "#gta6clips",
+        "#directos"
+      ]
+    },
+    {
+      "name": "Ibai",
+      "platform": "twitch",
+      "channel": "ibai",
+      "language": "es",
+      "clipsPerVod": 4,
+      "hashtags": [
+        "#gta6",
+        "#ibai",
+        "#gta6clips",
+        "#directos"
+      ]
+    },
+    {
+      "name": "Auronplay",
+      "platform": "twitch",
+      "channel": "auronplay",
+      "language": "es",
+      "clipsPerVod": 3,
+      "hashtags": [
+        "#gta6",
+        "#auronplay",
+        "#gta6clips",
+        "#directos"
+      ]
+    },
+    {
+      "name": "IlloJuan",
+      "platform": "twitch",
+      "channel": "illojuan",
+      "language": "es",
+      "clipsPerVod": 4,
+      "hashtags": [
+        "#gta6",
+        "#illojuan",
+        "#gta6clips",
+        "#directos"
+      ]
+    },
+    {
+      "name": "TheGrefg",
+      "platform": "twitch",
+      "channel": "thegrefg",
+      "language": "es",
+      "clipsPerVod": 3,
+      "hashtags": [
+        "#gta6",
+        "#thegrefg",
+        "#gta6clips",
+        "#directos"
+      ]
+    },
+    {
+      "name": "DjMaRiiO",
+      "platform": "twitch",
+      "channel": "djmariio",
+      "language": "es",
+      "clipsPerVod": 4,
+      "hashtags": [
+        "#gta6",
+        "#djmariio",
+        "#shorts",
+        "#gta6clips",
+        "#gaming",
+        "#twitch",
+        "#gta"
+      ]
+    },
+    {
+      "name": "Folagor",
+      "platform": "twitch",
+      "channel": "folagorlives",
+      "language": "es",
+      "clipsPerVod": 3,
+      "hashtags": [
+        "#gta6",
+        "#folagorlives",
+        "#shorts",
+        "#gta6clips",
+        "#gaming",
+        "#twitch",
+        "#gta"
+      ]
+    },
+    {
+      "name": "Axozer",
+      "platform": "twitch",
+      "channel": "axozer",
+      "language": "es",
+      "clipsPerVod": 3,
+      "hashtags": [
+        "#gta6",
+        "#axozer",
+        "#shorts",
+        "#gta6clips",
+        "#gaming",
+        "#twitch",
+        "#gta"
+      ]
+    },
+    {
+      "name": "Alexby11",
+      "platform": "twitch",
+      "channel": "alexby11",
+      "language": "es",
+      "clipsPerVod": 3,
+      "hashtags": [
+        "#gta6",
+        "#alexby11",
+        "#shorts",
+        "#gta6clips",
+        "#gaming",
+        "#twitch",
+        "#gta"
+      ]
+    },
+    {
+      "name": "xQc",
+      "platform": "twitch",
+      "channel": "xqc",
+      "language": "en",
+      "clipsPerVod": 4,
+      "hashtags": [
+        "#gta6",
+        "#xqc",
+        "#gta6clips",
+        "#twitch"
+      ]
+    },
+    {
+      "name": "Kai Cenat",
+      "platform": "twitch",
+      "channel": "kaicenat",
+      "language": "en",
+      "clipsPerVod": 4,
+      "hashtags": [
+        "#gta6",
+        "#kaicenat",
+        "#gta6clips",
+        "#twitch"
+      ]
+    },
+    {
+      "name": "IShowSpeed",
+      "platform": "youtube",
+      "channel": "IShowSpeed",
+      "language": "en",
+      "clipsPerVod": 4,
+      "hashtags": [
+        "#gta6",
+        "#ishowspeed",
+        "#gta6clips",
+        "#speed"
+      ]
+    }
+  ]
+}

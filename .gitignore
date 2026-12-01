@@ -1,0 +1,16 @@
+# Nada de vídeos, cola ni secretos al repositorio.
+node_modules/
+.env
+.env.*
+*.mp4
+*.webm
+*.m4a
+*.wav
+*.zip
+output/
+.cache/
+subastas-vega-baja/
+site/
+# work/ entero fuera (23 GB de vídeos fuente). Se suben a mano los dos ficheros
+# que sí necesita la nube: work/cloud-run.mjs y work/reloj.json.
+work/

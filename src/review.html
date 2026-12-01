@@ -1,0 +1,784 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Mesa de revisión · Clip Agency</title>
+    <style>
+      :root {
+        --bg: #0b0c0f;
+        --panel: #14161b;
+        --panel-2: #191c22;
+        --line: #262a33;
+        --txt: #e9eaef;
+        --dim: #979eac;
+        --accent: #d7ff3e;
+        --ok: #4cd97b;
+        --bad: #ff6470;
+        --warn: #ffc857;
+        --radius: 14px;
+      }
+
+      * { box-sizing: border-box; }
+
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--txt);
+        font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      header {
+        position: sticky;
+        top: 0;
+        z-index: 10;
+        background: rgba(11, 12, 15, 0.92);
+        backdrop-filter: blur(12px);
+        border-bottom: 1px solid var(--line);
+        padding: 18px 28px 14px;
+      }
+
+      .head-top {
+        display: flex;
+        align-items: baseline;
+        gap: 14px;
+        flex-wrap: wrap;
+      }
+
+      h1 {
+        margin: 0;
+        font-size: 19px;
+        letter-spacing: -0.01em;
+      }
+
+      .sub {
+        color: var(--dim);
+        font-size: 13px;
+      }
+
+      .counts {
+        margin-left: auto;
+        display: flex;
+        gap: 14px;
+        font-size: 13px;
+        color: var(--dim);
+      }
+
+      .counts b { color: var(--txt); font-weight: 600; }
+
+      .toolbar {
+        display: flex;
+        gap: 8px;
+        margin-top: 14px;
+        flex-wrap: wrap;
+        align-items: center;
+      }
+
+      .filters { display: flex; gap: 6px; }
+
+      .bot {
+        margin-left: auto;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+
+      .bot-dot {
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        background: #4a5160;
+      }
+
+      .bot-dot.on {
+        background: var(--ok);
+        box-shadow: 0 0 0 4px rgba(76, 217, 123, 0.15);
+      }
+
+      #bot-label { font-size: 13px; color: var(--dim); }
+      .reloj-bar {
+        margin-top: 10px;
+        padding-top: 10px;
+        border-top: 1px solid var(--line);
+      }
+      #reloj-label { font-size: 13px; color: var(--dim); }
+      .reloj-tag {
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: var(--accent);
+        font-weight: 600;
+      }
+      button.chip.start { border-color: rgba(76, 217, 123, 0.5); color: var(--ok); }
+      button.chip.start:hover { background: rgba(76, 217, 123, 0.12); }
+      button.chip.stop { border-color: rgba(255, 100, 112, 0.45); color: var(--bad); }
+      button.chip.stop:hover { background: rgba(255, 100, 112, 0.1); }
+      button.chip[disabled] { opacity: 0.55; cursor: progress; }
+
+      .chip {
+        border: 1px solid var(--line);
+        background: transparent;
+        color: var(--dim);
+        padding: 6px 12px;
+        border-radius: 999px;
+        font: inherit;
+        font-size: 13px;
+        cursor: pointer;
+        transition: 120ms ease;
+      }
+
+      .chip:hover { color: var(--txt); border-color: #3a404c; }
+      .chip.active {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: #10130a;
+        font-weight: 600;
+      }
+
+      select, input, textarea {
+        font: inherit;
+        color: var(--txt);
+        background: var(--panel-2);
+        border: 1px solid var(--line);
+        border-radius: 9px;
+        padding: 8px 10px;
+        width: 100%;
+        outline: none;
+        transition: border-color 120ms ease;
+      }
+
+      select { width: auto; padding: 7px 10px; }
+      input:focus, textarea:focus { border-color: #4a5160; }
+      textarea { resize: vertical; min-height: 52px; }
+
+      main {
+        padding: 22px 28px 80px;
+        max-width: 1680px;
+        margin: 0 auto;
+      }
+
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        gap: 18px;
+      }
+
+      .card {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-left: 3px solid var(--line);
+        border-radius: var(--radius);
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        transition: border-color 160ms ease, opacity 160ms ease;
+      }
+
+      .card[data-status="approved"] { border-left-color: var(--ok); }
+      .card[data-status="rejected"] { border-left-color: var(--bad); opacity: 0.55; }
+      .card[data-status="pending"] { border-left-color: var(--warn); }
+      .card.hidden { display: none; }
+
+      .media {
+        position: relative;
+        background: #000;
+        aspect-ratio: 4 / 3;
+        max-height: 440px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .media video {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        background: #000;
+        display: block;
+      }
+
+      .media .missing {
+        color: var(--dim);
+        font-size: 13px;
+        text-align: center;
+        padding: 20px;
+      }
+
+      .pill {
+        position: absolute;
+        top: 10px;
+        left: 10px;
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        font-weight: 700;
+        padding: 4px 9px;
+        border-radius: 999px;
+        background: rgba(0, 0, 0, 0.65);
+        border: 1px solid rgba(255, 255, 255, 0.16);
+      }
+
+      .pill.pending { color: var(--warn); }
+      .pill.approved { color: var(--ok); }
+      .pill.rejected { color: var(--bad); }
+
+      .score {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        font-size: 11px;
+        font-weight: 700;
+        color: #10130a;
+        background: var(--accent);
+        padding: 4px 8px;
+        border-radius: 999px;
+      }
+
+      .body { padding: 13px 14px 14px; display: flex; flex-direction: column; gap: 9px; }
+
+      .meta {
+        font-size: 12px;
+        color: var(--dim);
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+      }
+
+      .meta strong { color: var(--txt); font-weight: 600; }
+
+      label {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--dim);
+      }
+
+      .actions {
+        display: flex;
+        gap: 7px;
+        margin-top: 3px;
+        flex-wrap: wrap;
+      }
+
+      button.action,
+      a.action {
+        flex: 1;
+        min-width: 92px;
+        text-align: center;
+        text-decoration: none;
+        line-height: 1.2;
+        border-radius: 9px;
+        border: 1px solid var(--line);
+        background: var(--panel-2);
+        color: var(--txt);
+        font: inherit;
+        font-size: 13px;
+        font-weight: 600;
+        padding: 8px 10px;
+        cursor: pointer;
+        transition: 120ms ease;
+      }
+
+      button.action:hover,
+      a.action:hover { border-color: #4a5160; }
+      button.upload { border-color: rgba(215, 255, 62, 0.5); color: var(--accent); }
+      button.upload:hover { background: rgba(215, 255, 62, 0.12); }
+      button.upload[disabled] { opacity: 0.55; cursor: progress; }
+      a.uploaded { border-color: rgba(76, 217, 123, 0.45); color: var(--ok); }
+      a.uploaded[hidden],
+      button.upload[hidden] { display: none; }
+      button.approve { border-color: rgba(76, 217, 123, 0.5); color: var(--ok); }
+      button.approve:hover { background: rgba(76, 217, 123, 0.12); }
+      button.reject { border-color: rgba(255, 100, 112, 0.45); color: var(--bad); }
+      button.reject:hover { background: rgba(255, 100, 112, 0.1); }
+      button.save {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: #10130a;
+      }
+      button.save[hidden] { display: none; }
+
+      .empty {
+        display: none;
+        flex-direction: column;
+        align-items: center;
+        gap: 8px;
+        padding: 90px 20px;
+        text-align: center;
+        color: var(--dim);
+      }
+
+      .empty code {
+        background: var(--panel-2);
+        border: 1px solid var(--line);
+        padding: 3px 7px;
+        border-radius: 6px;
+        color: var(--txt);
+      }
+
+      #toast {
+        position: fixed;
+        left: 50%;
+        bottom: 26px;
+        transform: translate(-50%, 20px);
+        background: var(--panel-2);
+        border: 1px solid var(--line);
+        color: var(--txt);
+        padding: 10px 16px;
+        border-radius: 10px;
+        font-size: 13px;
+        opacity: 0;
+        pointer-events: none;
+        transition: 180ms ease;
+      }
+
+      #toast.show { opacity: 1; transform: translate(-50%, 0); }
+      #toast.error { border-color: rgba(255, 100, 112, 0.55); color: var(--bad); }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="head-top">
+        <h1>Mesa de revisión</h1>
+        <span class="sub">Revisa, ajusta y aprueba antes de publicar</span>
+        <div class="counts" id="counts"></div>
+      </div>
+      <div class="toolbar">
+        <div class="filters" id="filters">
+          <button class="chip active" data-filter="all">Todos</button>
+          <button class="chip" data-filter="pending">Pendientes</button>
+          <button class="chip" data-filter="approved">Aprobados</button>
+          <button class="chip" data-filter="rejected">Rechazados</button>
+        </div>
+        <select id="streamer"><option value="all">Todos los streamers</option></select>
+        <button class="chip" id="reload">Recargar</button>
+        <div class="bot">
+          <span class="bot-dot" id="bot-dot"></span>
+          <span id="bot-label">Comprobando robot…</span>
+          <button class="chip start" id="bot-start" hidden>Iniciar robot</button>
+          <button class="chip stop" id="bot-stop" hidden>Parar</button>
+        </div>
+      </div>
+      <div class="toolbar reloj-bar">
+        <span class="reloj-tag">Reloj diario</span>
+        <span class="bot-dot" id="reloj-dot"></span>
+        <span id="reloj-label">Comprobando reloj…</span>
+        <button class="chip start" id="reloj-arm" hidden>Armar reloj</button>
+        <button class="chip stop" id="reloj-off" hidden>Parar</button>
+      </div>
+    </header>
+
+    <main>
+      <div class="grid" id="grid"></div>
+      <div class="empty" id="empty">
+        <strong>No hay clips todavía</strong>
+        <span>Genera algunos con <code>npm run clips -- run &lt;streamer&gt;</code></span>
+        <span>y vuelve a pulsar Recargar.</span>
+      </div>
+    </main>
+
+    <div id="toast"></div>
+
+    <script>
+      const state = { clips: [], filter: 'all', streamer: 'all' };
+      const STATUS_LABEL = { pending: 'Pendiente', approved: 'Aprobado', rejected: 'Rechazado' };
+
+      const grid = document.getElementById('grid');
+      const empty = document.getElementById('empty');
+      const counts = document.getElementById('counts');
+      const streamerSelect = document.getElementById('streamer');
+      const toastEl = document.getElementById('toast');
+
+      let toastTimer;
+      function toast(message, isError = false) {
+        toastEl.textContent = message;
+        toastEl.className = 'show' + (isError ? ' error' : '');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => (toastEl.className = ''), 2600);
+      }
+
+      function mmss(seconds) {
+        const s = Math.max(0, Math.round(Number(seconds) || 0));
+        return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+      }
+
+      function updateCounts() {
+        const total = state.clips.length;
+        const by = (status) => state.clips.filter((c) => c.status === status).length;
+        counts.innerHTML =
+          `<span><b>${total}</b> clips</span>` +
+          `<span><b>${by('pending')}</b> pendientes</span>` +
+          `<span><b>${by('approved')}</b> aprobados</span>` +
+          `<span><b>${by('rejected')}</b> rechazados</span>`;
+      }
+
+      function applyFilter() {
+        let visible = 0;
+        for (const clip of state.clips) {
+          const matchStatus = state.filter === 'all' || clip.status === state.filter;
+          const matchStreamer = state.streamer === 'all' || clip.streamer === state.streamer;
+          const show = matchStatus && matchStreamer;
+          clip.el.classList.toggle('hidden', !show);
+          if (show) visible += 1;
+        }
+        empty.style.display = state.clips.length === 0 ? 'flex' : 'none';
+        if (state.clips.length && visible === 0) {
+          empty.style.display = 'flex';
+          empty.querySelector('strong').textContent = 'Nada con este filtro';
+          empty.querySelector('span').textContent = 'Prueba con «Todos» o cambia de streamer.';
+          empty.querySelectorAll('span')[1].style.display = 'none';
+        }
+      }
+
+      function buildStreamerFilter() {
+        const names = [...new Set(state.clips.map((c) => c.streamer))].sort();
+        streamerSelect.innerHTML =
+          '<option value="all">Todos los streamers</option>' +
+          names.map((n) => `<option value="${n}">${n}</option>`).join('');
+        streamerSelect.value = state.streamer;
+      }
+
+      function setStatus(clip, status) {
+        clip.status = status;
+        clip.el.dataset.status = status;
+        const pill = clip.el.querySelector('.pill');
+        pill.className = `pill ${status}`;
+        pill.textContent = STATUS_LABEL[status];
+        updateCounts();
+        applyFilter();
+      }
+
+      async function save(clip, status) {
+        const card = clip.el;
+        const payload = {
+          id: clip.id,
+          title: card.querySelector('.f-title').value,
+          hashtags: card.querySelector('.f-tags').value.split(/\s+/).filter(Boolean),
+          description: card.querySelector('.f-desc').value,
+        };
+        if (status) payload.status = status;
+
+        try {
+          const res = await fetch('/api/clips', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload),
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.error || 'Error al guardar');
+
+          clip.title = payload.title;
+          clip.hashtags = payload.hashtags;
+          clip.description = payload.description;
+          if (status) setStatus(clip, status);
+          card.querySelector('.save').hidden = true;
+          toast(status === 'approved' ? 'Aprobado y guardado' : status === 'rejected' ? 'Rechazado' : 'Guardado');
+        } catch (err) {
+          toast(err.message, true);
+        }
+      }
+
+      // Aprueba y sube a YouTube en un solo clic, con el título ya editado.
+      async function upload(clip) {
+        const card = clip.el;
+        const btn = card.querySelector('.upload');
+        const payload = {
+          id: clip.id,
+          title: card.querySelector('.f-title').value,
+          hashtags: card.querySelector('.f-tags').value.split(/\s+/).filter(Boolean),
+          description: card.querySelector('.f-desc').value,
+        };
+
+        btn.disabled = true;
+        btn.textContent = 'Subiendo…';
+        try {
+          const res = await fetch('/api/clips/upload', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload),
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.error || 'Error al subir');
+
+          clip.title = payload.title;
+          clip.hashtags = payload.hashtags;
+          clip.description = payload.description;
+          card.querySelector('.save').hidden = true;
+
+          if (data.url) {
+            clip.published = data.url;
+            const link = card.querySelector('.uploaded');
+            link.href = data.url;
+            link.hidden = false;
+            btn.hidden = true;
+            toast('Subido: ' + data.url);
+          } else {
+            btn.disabled = false;
+            btn.textContent = 'Subir';
+            toast('Ese clip ya estaba en YouTube');
+          }
+          setStatus(clip, 'approved');
+        } catch (err) {
+          btn.disabled = false;
+          btn.textContent = 'Subir';
+          toast(err.message, true);
+        }
+      }
+
+      function makeCard(clip) {
+        const card = document.createElement('article');
+        card.className = 'card';
+        card.dataset.status = clip.status;
+
+        const media = clip.video
+          ? `<video src="${clip.video}" ${clip.poster ? `poster="${clip.poster}"` : ''} controls preload="metadata" playsinline></video>`
+          : '<div class="missing">Vídeo no encontrado.<br />¿Se borró la carpeta output?</div>';
+
+        // El score nuevo ya viene de 0 a 10 (receta viral); los clips viejos
+        // guardaban las visitas de Twitch, que eran numeros mucho mas grandes.
+        const rawScore = Number(clip.score || 0);
+        const scoreText = rawScore <= 10 ? rawScore.toFixed(1) : rawScore.toFixed(0);
+        const viralTags = Array.isArray(clip.viralTags) ? clip.viralTags : [];
+
+        card.innerHTML = `
+          <div class="media">
+            ${media}
+            <span class="pill ${clip.status}">${STATUS_LABEL[clip.status]}</span>
+            <span class="score">${scoreText}</span>
+          </div>
+          <div class="body">
+            <div class="meta">
+              <strong>${clip.streamer}</strong> · ${clip.vod} · ${Math.round(clip.duration)}s · min ${mmss(clip.start)}
+            </div>
+            ${clip.viralReason ? `<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12px;opacity:.8;margin:-4px 0 8px">${viralTags.map((tag) => `<span style="padding:2px 7px;border-radius:999px;background:rgba(245,216,175,.16);color:#f5d8af">${escapeHtml(tag)}</span>`).join('')}<span>${escapeHtml(clip.viralReason)}</span></div>` : ''}
+            <label>Título<input class="f-title" value="${escapeAttr(clip.title)}" /></label>
+            <label>Hashtags<input class="f-tags" value="${escapeAttr(clip.hashtags.join(' '))}" /></label>
+            <label>Descripción<textarea class="f-desc" rows="2">${escapeHtml(clip.description)}</textarea></label>
+            <div class="actions">
+              <button class="action approve">Aprobar</button>
+              <button class="action reject">Rechazar</button>
+              <button class="action upload">Subir</button>
+              <a class="action uploaded" target="_blank" rel="noopener" hidden>Ver en YouTube</a>
+              <button class="action save" hidden>Guardar</button>
+            </div>
+          </div>
+        `;
+
+        const saveBtn = card.querySelector('.save');
+        card.querySelectorAll('input, textarea').forEach((field) => {
+          field.addEventListener('input', () => {
+            saveBtn.hidden = false;
+          });
+        });
+
+        card.querySelector('.approve').addEventListener('click', () => save(clip, 'approved'));
+        card.querySelector('.reject').addEventListener('click', () => save(clip, 'rejected'));
+        const uploadBtn = card.querySelector('.upload');
+        uploadBtn.addEventListener('click', () => upload(clip));
+        saveBtn.addEventListener('click', () => save(clip, null));
+
+        // Si ya está en YouTube, no se puede volver a subir: enlace en su lugar.
+        const uploadedLink = card.querySelector('.uploaded');
+        if (clip.published) {
+          uploadBtn.hidden = true;
+          uploadedLink.href = clip.published;
+          uploadedLink.hidden = false;
+        }
+
+        return card;
+      }
+
+      function escapeHtml(value) {
+        return String(value || '').replace(/[&<>]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[ch]);
+      }
+
+      function escapeAttr(value) {
+        return escapeHtml(value).replace(/"/g, '&quot;');
+      }
+
+      function render() {
+        grid.innerHTML = '';
+        for (const clip of state.clips) {
+          const card = makeCard(clip);
+          clip.el = card;
+          grid.appendChild(card);
+        }
+        updateCounts();
+        applyFilter();
+      }
+
+      async function load() {
+        try {
+          const res = await fetch('/api/clips');
+          const data = await res.json();
+          state.clips = (data.clips || []).map((clip) => ({ ...clip }));
+          buildStreamerFilter();
+          render();
+        } catch (err) {
+          toast('No pude cargar los clips: ' + err.message, true);
+        }
+      }
+
+      document.getElementById('filters').addEventListener('click', (event) => {
+        const chip = event.target.closest('.chip');
+        if (!chip) return;
+        state.filter = chip.dataset.filter;
+        document.querySelectorAll('#filters .chip').forEach((c) => c.classList.toggle('active', c === chip));
+        applyFilter();
+      });
+
+      streamerSelect.addEventListener('change', () => {
+        state.streamer = streamerSelect.value;
+        applyFilter();
+      });
+
+      document.getElementById('reload').addEventListener('click', load);
+
+      // --- Robot: arrancar y parar la cosecha desde aqui ---
+      const botDot = document.getElementById('bot-dot');
+      const botLabel = document.getElementById('bot-label');
+      const botStart = document.getElementById('bot-start');
+      const botStop = document.getElementById('bot-stop');
+
+      function hhmm(iso) {
+        const d = new Date(iso);
+        if (Number.isNaN(d.getTime())) return '';
+        return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+      }
+
+      function paintBot(bot) {
+        botDot.className = 'bot-dot' + (bot.running ? ' on' : '');
+        botStart.hidden = Boolean(bot.running);
+        botStop.hidden = !bot.running;
+        if (bot.running) {
+          botLabel.textContent = `Robot activo · desde ${hhmm(bot.startedAt)} · PID ${bot.pid}`;
+        } else {
+          botLabel.textContent = 'Robot parado';
+        }
+        botLabel.title = bot.last ? `Ultimo aviso: ${bot.last}` : '';
+      }
+
+      async function loadBot() {
+        try {
+          const res = await fetch('/api/bot');
+          paintBot(await res.json());
+        } catch {
+          botLabel.textContent = 'No pude preguntar por el robot';
+        }
+      }
+
+      botStart.addEventListener('click', async () => {
+        botStart.disabled = true;
+        try {
+          const res = await fetch('/api/bot/start', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ intervalMinutes: 30 }),
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.error || 'No arranco');
+          paintBot(data);
+          toast(data.already ? 'El robot ya estaba en marcha' : 'Robot en marcha');
+        } catch (err) {
+          toast('No pude arrancar el robot: ' + err.message, true);
+        } finally {
+          botStart.disabled = false;
+        }
+      });
+
+      botStop.addEventListener('click', async () => {
+        botStop.disabled = true;
+        try {
+          const res = await fetch('/api/bot/stop', { method: 'POST' });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.error || 'No paro');
+          paintBot(data);
+          toast('Robot parado');
+        } catch (err) {
+          toast('No pude parar el robot: ' + err.message, true);
+        } finally {
+          botStop.disabled = false;
+        }
+      });
+
+      loadBot();
+      setInterval(loadBot, 15000);
+
+      // --- Reloj diario: una pieza al día, solo si lo has armado tú ---
+      const relojDot = document.getElementById('reloj-dot');
+      const relojLabel = document.getElementById('reloj-label');
+      const relojArm = document.getElementById('reloj-arm');
+      const relojOff = document.getElementById('reloj-off');
+
+      function paintReloj(reloj) {
+        relojDot.className = 'bot-dot' + (reloj.authorized ? ' on' : '');
+        relojArm.hidden = Boolean(reloj.authorized);
+        relojOff.hidden = !reloj.authorized;
+
+        const parts = [reloj.authorized ? 'Armado' : 'Desarmado'];
+        parts.push(`${reloj.todayCount}/${reloj.perDay} hoy`);
+        if (reloj.minScore) parts.push(`solo nota ≥ ${String(reloj.minScore).replace('.', ',')}`);
+        if (!reloj.windows.length) parts.push('sin franjas');
+        else if (reloj.open) parts.push(`franja abierta (${reloj.clock})`);
+        else parts.push(`fuera de franja (${reloj.clock})`);
+        if (!reloj.loopAlive) parts.push('vigilancia parada');
+        relojLabel.textContent = parts.join(' · ');
+        relojLabel.title = reloj.lastPick
+          ? `Última pieza: ${reloj.lastPick.title} · ${reloj.lastResult || 'sin verificar'}`
+          : 'Sube lo mejor del día anterior o un viral de ahora con nota 8,5 o más; si no hay nada así, no sube';
+      }
+
+      async function loadReloj() {
+        try {
+          const res = await fetch('/api/reloj');
+          paintReloj(await res.json());
+        } catch {
+          relojLabel.textContent = 'No pude preguntar por el reloj';
+        }
+      }
+
+      relojArm.addEventListener('click', async () => {
+        relojArm.disabled = true;
+        try {
+          const res = await fetch('/api/reloj/arm', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ perDay: 1 }),
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.error || 'No se armó');
+          paintReloj(data);
+          toast('Reloj armado: una pieza al día con tu permiso');
+        } catch (err) {
+          toast('No pude armar el reloj: ' + err.message, true);
+        } finally {
+          relojArm.disabled = false;
+        }
+      });
+
+      relojOff.addEventListener('click', async () => {
+        relojOff.disabled = true;
+        try {
+          const res = await fetch('/api/reloj/off', { method: 'POST' });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.error || 'No se paró');
+          paintReloj(data);
+          toast('Reloj desarmado');
+        } catch (err) {
+          toast('No pude parar el reloj: ' + err.message, true);
+        } finally {
+          relojOff.disabled = false;
+        }
+      });
+
+      loadReloj();
+      setInterval(loadReloj, 30000);
+      load();
+    </script>
+  </body>
+</html>

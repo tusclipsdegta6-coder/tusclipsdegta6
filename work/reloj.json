@@ -1,0 +1,18 @@
+{
+  "authorized": true,
+  "authorizedAt": "2026-11-25T17:59:09.690Z",
+  "perDay": 2,
+  "hotHours": 6,
+  "minUploadScore": 8,
+  "hotMinScore": 8,
+  "maxAgeHours": 30,
+  "harvest": true,
+  "harvestDay": "2026-11-26",
+  "autoApprove": true,
+  "autoMinScore": 8,
+  "autoMinVph": 100,
+  "heartbeatAt": "2026-12-01T01:00:20.545Z",
+  "lastUploadAt": null,
+  "lastPick": null,
+  "lastResult": null
+}
