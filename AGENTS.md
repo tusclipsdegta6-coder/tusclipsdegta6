@@ -1093,3 +1093,30 @@ Arreglos de esta noche:
   `snippet` + `brandingSettings` juntos dan `branding_settings cannot be used
   with other parts`. Solo vale `part=brandingSettings`. Además la lectura va con
   retraso: hay que esperar ~10 s para ver lo guardado.
+
+## 01/12 (madrugada): la agencia se va a la nube (GitHub Actions)
+
+El dueño avisó de que se le apaga el PC y pidió algo en la nube que siga
+trabajando sin él. Se prepara **GitHub Actions** (gratis): la nube enciende un
+ordenador suyo, cosecha, monta y sube una pieza aunque el PC esté apagado.
+
+- **`.github/workflows/agencia.yml`**: dos pasadas (16:10 y 20:40 UTC = 17:10 y
+  21:40 Madrid), `workflow_dispatch` para lanzarlo a mano, ffmpeg del sistema,
+  caché del modelo de transcripción, secretos `YOUTUBE_CLIENT_ID`,
+  `YOUTUBE_CLIENT_SECRET` y `YOUTUBE_REFRESH_TOKEN`.
+- **`work/cloud-run.mjs`**: cuenta las subidas de las últimas 24 h **por API**
+  (no por el disco, que en la nube empieza vacío), no sube más de **una al día**
+  desde la nube (evita repetir el mismo clip), espera a la franja de Madrid y
+  llama a `clips reloj --once` cada 3 min hasta que sube o se acaba el tiempo.
+  Probado en local con `--guard-only`: lee el canal («0 subidas en 24 h») y
+  calcula bien la siguiente franja. **Sin probar aún en GitHub**: falta el repo.
+- **`.gitignore`**: fuera `work/` entero (23 GB de vídeos fuente), `output/`,
+  `.cache/` (380 MB), `subastas-vega-baja/`, `site/`, zips y `.env`. Del `work/`
+  solo se suben a mano `cloud-run.mjs` y `reloj.json` (`git add -f`).
+- **Repositorio local listo**: `git init` + commit `30362a7`, **44 ficheros,
+  421 KB**, con `assets/fonts/anton.ttf` incluido. Sin remoto todavía: espera la
+  URL del repositorio del dueño.
+- **`CLOUD.md`**: los pasos en cristiano (crear repo público, pegar los 3
+  secretos desde el `.env`, botón Run workflow) y los límites: GitHub arranca
+  5-20 min tarde, y el permiso de Google sigue caducando cada ~7 días (la nube
+  no puede pulsar el botón de Google).
